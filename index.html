@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PromptDoc — Export ChatGPT, Claude &amp; Gemini to Editable Word (.docx), PDF &amp; Markdown</title>
+  <meta name="description" content="100% local, privacy-first browser extension for Chrome, Edge &amp; Firefox. Turn ChatGPT, Claude &amp; Gemini conversations into client-ready Word (.docx), PDF &amp; Markdown without uploading your data.">
+  <link rel="icon" type="image/png" href="icon-128.png">
+  <style>
+    :root {
+      --emerald: #0d4a3a;
+      --emerald-dark: #093529;
+      --emerald-soft: #eaf3ef;
+      --gold: #c9932e;
+      --gold-soft: #faf4e6;
+      --bg: #f8faf9;
+      --card: #ffffff;
+      --ink: #16211e;
+      --muted: #53645e;
+      --border: #dce5e1;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.6;
+    }
+    .wrap { max-width: 1060px; margin: 0 auto; padding: 0 22px; }
+    header {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 66px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--emerald);
+      font-weight: 800;
+      font-size: 19px;
+      letter-spacing: -0.02em;
+    }
+    .brand img { width: 34px; height: 34px; border-radius: 8px; }
+    .nav-links { display: flex; align-items: center; gap: 20px; font-size: 14px; font-weight: 600; }
+    .nav-links a { color: var(--muted); text-decoration: none; }
+    .nav-links a:hover { color: var(--emerald); }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 20px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 14.5px;
+      text-decoration: none;
+      transition: transform 130ms ease, background 130ms ease;
+    }
+    .btn-primary { background: var(--emerald); color: #fff; }
+    .btn-primary:hover { background: var(--emerald-dark); transform: translateY(-1px); }
+    .btn-gold { background: var(--gold); color: #fff; }
+    .btn-gold:hover { background: #b58225; transform: translateY(-1px); }
+    .btn-outline { background: #fff; color: var(--emerald); border: 1.5px solid var(--border); }
+    .btn-outline:hover { border-color: var(--emerald); }
+
+    .hero { padding: 72px 0 56px; text-align: center; }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #067647;
+      background: #ecfdf3;
+      border: 1px solid #abefc6;
+      padding: 5px 13px;
+      border-radius: 999px;
+      margin-bottom: 18px;
+    }
+    h1 {
+      margin: 0 auto 16px;
+      max-width: 780px;
+      font-size: clamp(32px, 5vw, 50px);
+      line-height: 1.12;
+      letter-spacing: -0.03em;
+      color: var(--emerald);
+    }
+    .hero p {
+      margin: 0 auto 28px;
+      max-width: 640px;
+      font-size: 18px;
+      color: var(--muted);
+    }
+    .cta-row { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
+    .trust-strip {
+      margin-top: 28px;
+      display: flex;
+      justify-content: center;
+      gap: 22px;
+      flex-wrap: wrap;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    section { padding: 52px 0; }
+    h2 {
+      text-align: center;
+      font-size: clamp(24px, 3.2vw, 34px);
+      letter-spacing: -0.02em;
+      color: var(--emerald);
+      margin: 0 0 10px;
+    }
+    .sec-sub {
+      text-align: center;
+      color: var(--muted);
+      max-width: 600px;
+      margin: 0 auto 36px;
+      font-size: 16px;
+    }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+    }
+    .card h3 { margin: 0 0 8px; font-size: 17px; color: var(--emerald); }
+    .card p { margin: 0; font-size: 14.5px; color: var(--muted); }
+    .tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--emerald-soft);
+      color: var(--emerald);
+      margin-bottom: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .pricing-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 20px; max-width: 760px; margin: 0 auto; }
+    .price-card { background: var(--card); border: 1.5px solid var(--border); border-radius: 16px; padding: 28px; display: flex; flex-direction: column; }
+    .price-card.featured { border-color: var(--emerald); box-shadow: 0 18px 40px rgba(13, 74, 58, 0.12); }
+    .price { font-size: 34px; font-weight: 800; color: var(--ink); margin: 10px 0 4px; letter-spacing: -0.02em; }
+    .price span { font-size: 14px; font-weight: 600; color: var(--muted); }
+    .checklist { list-style: none; padding: 0; margin: 18px 0 24px; display: flex; flex-direction: column; gap: 9px; font-size: 14px; flex: 1; }
+    .checklist li::before { content: "✓ "; color: var(--emerald); font-weight: 800; }
+
+    .privacy-box {
+      background: linear-gradient(135deg, #0d4a3a 0%, #14624d 100%);
+      color: #fff;
+      border-radius: 18px;
+      padding: 36px 32px;
+      display: grid;
+      grid-template-columns: 1.3fr 1fr;
+      gap: 28px;
+      align-items: center;
+    }
+    .privacy-box h2 { color: #fff; text-align: left; margin-bottom: 10px; }
+    .privacy-box p { margin: 0; opacity: 0.92; font-size: 15px; }
+    .perm-list {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 12px;
+      padding: 18px 20px;
+      font-size: 13.5px;
+    }
+    .perm-list div { margin-bottom: 7px; }
+    .perm-list div:last-child { margin-bottom: 0; }
+    @media (max-width: 740px) { .privacy-box { grid-template-columns: 1fr; } }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 32px 0;
+      margin-top: 32px;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+    .foot-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+    footer a { color: var(--emerald); text-decoration: none; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap nav">
+      <a class="brand" href="./">
+        <img src="icon-128.png" alt="PromptDoc icon">
+        <span>PromptDoc</span>
+      </a>
+      <nav class="nav-links">
+        <a href="#features">Features</a>
+        <a href="#pricing">Pricing</a>
+        <a href="privacy.html">Privacy Policy / Datenschutz</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <div class="pill">🔒 100% Local Processing · Zero Cloud Upload · DSGVO / GDPR Safe</div>
+      <h1>Export ChatGPT, Claude &amp; Gemini to Clean Word (.docx) &amp; PDF</h1>
+      <p>Stop wasting 20 minutes fixing broken tables, garbled LaTeX math, and dark-mode copy-paste. Turn any AI conversation into a client-ready Word, PDF, or Obsidian Markdown document in 1 click.</p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="#pricing">Get PromptDoc Pro →</a>
+        <a class="btn btn-outline" href="privacy.html">Read Privacy Commitment</a>
+      </div>
+      <div class="trust-strip">
+        <span>✓ Chrome · Edge · Firefox</span>
+        <span>✓ Strictly 3 AI Domains Only</span>
+        <span>✓ English &amp; Deutsch</span>
+        <span>✓ Real Editable .docx Tables &amp; Code</span>
+      </div>
+    </section>
+
+    <section id="features">
+      <h2>Built for Real Work — Not Blurry Screenshots</h2>
+      <p class="sec-sub">Everything runs locally inside your browser tab. Your private prompts, client drafts, and research notes never touch an external server.</p>
+      <div class="grid-3">
+        <div class="card">
+          <span class="tag">Microsoft Word</span>
+          <h3>True Editable .docx</h3>
+          <p>Native Word headings (works with Table of Contents), shaded tables with crisp borders, monospace code callouts, and clean A4 or US Letter page setup.</p>
+        </div>
+        <div class="card">
+          <span class="tag">3 Major AIs</span>
+          <h3>ChatGPT + Claude + Gemini</h3>
+          <p>One clean Studio drawer across all three platforms — including Claude Artifacts, Extended Thinking / Reasoning toggles, and KaTeX math extraction without duplicates.</p>
+        </div>
+        <div class="card">
+          <span class="tag">Precision Control</span>
+          <h3>Selective Message Picker</h3>
+          <p>Skip messy back-and-forth prompts. Pick "AI Answers Only" or check exact messages to generate an executive report ready to email immediately.</p>
+        </div>
+        <div class="card">
+          <span class="tag">Vector Print</span>
+          <h3>Crisp Searchable PDF</h3>
+          <p>Clean vector print layout with page-break protection on tables and code blocks — no sidebars, no dark backgrounds, no sliced rows.</p>
+        </div>
+        <div class="card">
+          <span class="tag">Knowledge Base</span>
+          <h3>Obsidian &amp; Notion Markdown</h3>
+          <p>One-click copy or download clean GFM Markdown with optional YAML frontmatter, LaTeX math delimiters, and collapsible Thinking callouts.</p>
+        </div>
+        <div class="card">
+          <span class="tag">DSGVO / Privacy</span>
+          <h3>Strictly 3 Domains Only</h3>
+          <p>No scary "Read all websites" permission. PromptDoc runs only on chatgpt.com, claude.ai, and gemini.google.com — zero analytics, zero tracking.</p>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="privacy-box">
+        <div>
+          <h2>Zero-Server Privacy by Architecture</h2>
+          <p>Most AI exporters upload your confidential business chats to external servers. PromptDoc generates every Word (.docx), PDF, Markdown, and JSON file 100% locally in your browser's memory. Even if you unplug your Wi-Fi, exports work instantly.</p>
+        </div>
+        <div class="perm-list">
+          <div><strong>✓ 0 bytes</strong> of conversation content ever transmitted</div>
+          <div><strong>✓ 0 analytics</strong>, tracking scripts, or third-party ads</div>
+          <div><strong>✓ 3 exact domains</strong> (ChatGPT, Claude, Gemini)</div>
+          <div><strong>✓ 1 optional API call</strong> solely to verify a Pro license key on Gumroad</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="pricing">
+      <h2>Simple, Transparent Pricing</h2>
+      <p class="sec-sub">Start free with 3 local exports/day. Upgrade anytime via Gumroad (EU VAT &amp; global tax receipts handled automatically).</p>
+      <div class="pricing-grid">
+        <div class="price-card">
+          <span class="tag">Free Forever</span>
+          <div class="price">$0 <span>/ forever</span></div>
+          <ul class="checklist">
+            <li>ChatGPT, Claude &amp; Gemini support</li>
+            <li>3 Clean PDF, Markdown &amp; JSON exports per day</li>
+            <li>Selective Message Picker &amp; Copy Markdown</li>
+            <li>100% local private processing</li>
+            <li>Polite 1-line PromptDoc footer on PDF/MD</li>
+          </ul>
+          <a class="btn btn-outline" href="#features">Included in Extension</a>
+        </div>
+        <div class="price-card featured">
+          <span class="tag" style="background:var(--gold-soft);color:#936414;">PromptDoc Pro</span>
+          <div class="price">$4.99 <span>/ month · or $39/year (save 35%)</span></div>
+          <ul class="checklist">
+            <li><strong>Native editable Microsoft Word (.docx)</strong> export</li>
+            <li><strong>Unlimited</strong> daily exports across all 3 AIs</li>
+            <li><strong>Zero footer / zero watermark</strong> on all exports</li>
+            <li>Custom document title, author &amp; client subtitle</li>
+            <li>Claude Artifacts + Thinking Blocks + Obsidian YAML</li>
+          </ul>
+          <a class="btn btn-gold" id="buy-pro-btn" href="https://rasulghali.gumroad.com/l/promptdoc-pro" target="_blank" rel="noopener">Get Pro License Key →</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap foot-row">
+      <div>© 2026 PromptDoc · Built in Germany · 100% Local AI Document Studio</div>
+      <div style="display:flex;gap:18px;">
+        <a href="privacy.html">Privacy Policy (EN / DE)</a>
+        <a href="https://rasulghali.gumroad.com/l/promptdoc-pro" target="_blank" rel="noopener">Pro License</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
